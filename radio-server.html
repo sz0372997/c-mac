@@ -197,8 +197,11 @@ function play(s){
  const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const canHls=isHls&&window.Hls&&Hls.isSupported();
  // iPhone 原生优先（锁屏稳），其余 hls.js 优先；一种连不上自动换另一种
- let methods=isHls?(isIOS?['native','hls']:['hls','native']):['native'];
- if(!canHls)methods=methods.filter(m=>m!=='hls');
+ let baseMethods=isHls?(isIOS?['native','hls']:['hls','native']):['native'];
+ if(!canHls)baseMethods=baseMethods.filter(m=>m!=='hls');
+ // 国内台源常拦境外IP：国内直连优先、其余转发优先，连不上自动换另一条路
+ const routes=s.region==='cn'?['direct','proxy']:['proxy','direct'];
+ let methods=[];for(const r of routes)for(const m of baseMethods)methods.push([m,r]);
  let mi=0,settled=false;
  const clearTimer=()=>{if(connectTimer){clearTimeout(connectTimer);connectTimer=null}};
  const fail=(why)=>{
@@ -226,7 +229,9 @@ function play(s){
        fail(e.name);
      });
    };
-   if(methods[mi]==='hls'){
+   const meth=methods[mi][0],route=methods[mi][1];
+     const src=route==='direct'?s.url:"/?u="+encodeURIComponent(s.url);
+     if(meth==='hls'){
      hls=new Hls({enableWorker:true,manifestLoadingTimeOut:8000,levelLoadingTimeOut:8000,fragLoadingTimeOut:12000});
      let recovered=false;
      hls.on(Hls.Events.ERROR,(ev,d)=>{
@@ -235,9 +240,9 @@ function play(s){
        fail('hls '+(d.details||d.type));
      });
      hls.on(Hls.Events.MANIFEST_PARSED,()=>start());
-     hls.loadSource("/?u="+encodeURIComponent(s.url));hls.attachMedia(audio);
+     hls.loadSource(src);hls.attachMedia(audio);
    }else{
-     audio.src="/?u="+encodeURIComponent(s.url);start();
+     audio.src=src;start();
    }
  };
  attempt();
