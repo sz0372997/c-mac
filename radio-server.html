@@ -200,7 +200,7 @@ function play(s){
  let baseMethods=isHls?(isIOS?['native','hls']:['hls','native']):['native'];
  if(!canHls)baseMethods=baseMethods.filter(m=>m!=='hls');
  // 国内台源常拦境外IP：国内直连优先、其余转发优先，连不上自动换另一条路
- const routes=s.region==='cn'?['direct','proxy']:['proxy','direct'];
+ const cnHost=/qingting\.fm|qtfm\.cn|myalicdn\.com/.test(s.url);const routes=(s.region==='cn'||cnHost)?['direct','proxy']:['proxy','direct'];
  let methods=[];for(const r of routes)for(const m of baseMethods)methods.push([m,r]);
  let mi=0,settled=false;
  const clearTimer=()=>{if(connectTimer){clearTimeout(connectTimer);connectTimer=null}};
