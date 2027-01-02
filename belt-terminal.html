@@ -390,7 +390,7 @@
     hideNotice();
     opening=true;
     openBtn.disabled=true; openBtn.textContent="打开中…";
-    setStatus("已点「打开」，正在向系统要摄像头和麦克风。弹出询问时点「允许」。");
+    setStatus("正在向系统要摄像头和麦克风。弹出询问时点「允许」。");
     setState("thinking");
     var settled=false;
     var watchdog=setTimeout(function(){
@@ -565,6 +565,8 @@
 
   addBubble("Belt","你好","belt-b");
   setState("idle");
+  /* 打开页面自动请求摄像头+麦克风，不用点「打开」；按钮只作失败后重试 */
+  openEyesEars();
 })();
 </script>
 </body>
